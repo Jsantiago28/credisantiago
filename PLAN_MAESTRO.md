@@ -7,7 +7,7 @@
 
 > ⚠️ **Nombre comercial:** "PRESTAMISTAS RD BY MITCHELL CASTILLO" está registrado en ONAPI (2020, préstamos personales y comerciales). Antes de **vender u ofrecer** la app hay que elegir otro nombre, buscarlo en ONAPI, registrarlo y comprar el dominio. Para uso propio se puede seguir usando.
 >
-> ✅ **Nombre de producto: CrediGestor** (16-12-2026). Nombre genérico para venderla: cada prestamista que la compra pone su nombre y su logo dentro de la app. La web pasó a https://credigestor.pages.dev; la vieja credisantiago.pages.dev manda a la nueva (los links /s/ e /i/ ya enviados siguen sirviendo). No se cambian el identificador de Android (`com.credisantiago.app`) ni la llave de firma, para que los teléfonos que ya la tienen puedan actualizar. El nombre anterior era CrediSantiago (14-10-2026). Falta: Supabase → Authentication → URL Configuration (Site URL y Redirect URLs a credigestor.pages.dev), buscar CREDIGESTOR en ONAPI y ver si credigestor.com está libre.
+> ✅ **Nombre de producto: CrediGestor** (16-12-2026). Nombre genérico para venderla: cada prestamista que la compra pone su nombre y su logo dentro de la app. La web pasó a https://credigestor.pages.dev; la vieja credisantiago.pages.dev manda a la nueva (los links /s/ e /i/ ya enviados siguen sirviendo). No se cambian el identificador de Android (`com.credisantiago.app`) ni la llave de firma, para que los teléfonos que ya la tienen puedan actualizar. El nombre anterior era CrediSantiago (14-10-2026). Supabase Auth (Site URL y Redirect URLs) ya apunta a credigestor.pages.dev (16-12-2026). Falta: buscar CREDIGESTOR en ONAPI y ver si credigestor.com está libre.
 
 ---
 
