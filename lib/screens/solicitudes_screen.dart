@@ -23,9 +23,13 @@ class SolicitudesScreen extends StatefulWidget {
   final String? error;
   final VoidCallback onReintentar;
 
+  /// Nombre del negocio, arriba (cada prestamista ve el suyo).
+  final String negocio;
+
   const SolicitudesScreen({
     super.key,
     required this.prestamistaId,
+    this.negocio = '',
     required this.nuevas,
     required this.error,
     required this.onReintentar,
@@ -311,7 +315,7 @@ class _SolicitudesScreenState extends State<SolicitudesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('CREDIGESTOR',
+        title: Text(widget.negocio.isEmpty ? 'Solicitudes' : widget.negocio.toUpperCase(),
             style: TextStyle(
                 color: AppColors.green, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
       ),

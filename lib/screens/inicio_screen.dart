@@ -381,7 +381,11 @@ class _InicioScreenState extends State<InicioScreen> {
             LogoNegocio(logo: widget.perfil['recibo_logo'] as String?, tamano: 44),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(widget.modoCobrador ? 'Mi ruta\nde cobro' : 'Credi\nSantiago',
+              // El nombre del negocio de cada prestamista (la app se vende
+              // con el nombre de quien la compra).
+              child: Text(widget.modoCobrador ? 'Mi ruta\nde cobro' : nombreDelNegocio(widget.perfil),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, height: 1.05)),
             ),
             if (widget.onBuscar != null)
@@ -818,4 +822,12 @@ class _InicioScreenState extends State<InicioScreen> {
             ),
     );
   }
+}
+
+/// El nombre del negocio (o el del prestamista si no puso negocio).
+String nombreDelNegocio(Map<String, dynamic> perfil) {
+  final negocio = (perfil['negocio'] as String?)?.trim() ?? '';
+  if (negocio.isNotEmpty) return negocio;
+  final nombre = (perfil['nombre'] as String?)?.trim() ?? '';
+  return nombre.isNotEmpty ? nombre : 'Mi negocio';
 }

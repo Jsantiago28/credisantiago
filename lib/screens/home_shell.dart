@@ -122,6 +122,7 @@ class _HomeShellState extends State<HomeShell> {
           ),
           SolicitudesScreen(
             prestamistaId: id,
+            negocio: nombreDelNegocio(perfil),
             nuevas: _nuevas,
             error: _errorSolicitudes,
             onReintentar: () {
