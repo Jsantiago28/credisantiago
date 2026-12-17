@@ -21,7 +21,8 @@ jobs:
       - name: Cambiar
         run: |
           set -euo pipefail
-          antes=$(curl -sf -H "Authorization: Bearer $TOKEN" "$API")
+          code=$(curl -s -o r.json -w "%{http_code}" -H "Authorization: Bearer $TOKEN" "$API"); echo "Respuesta GET: $code"; [ "$code" = 200 ] || { head -c 300 r.json; echo; exit 1; }
+          antes=$(cat r.json)
           echo "ANTES  site_url: $(echo "$antes" | jq -r .site_url)"
           echo "ANTES  uri_allow_list: $(echo "$antes" | jq -r .uri_allow_list)"
           lista=$(echo "$antes" | jq -r '.uri_allow_list // ""' | tr ',' '\n' | sed '/^$/d')
