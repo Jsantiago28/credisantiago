@@ -183,7 +183,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () => Share.share(
-                    'Te recomiendo CrediSantiago para llevar tus préstamos y cobros desde el '
+                    'Te recomiendo CrediGestor para llevar tus préstamos y cobros desde el '
                     'celular: tus clientes te piden por un link, la mora se calcula sola y '
                     'cobras por WhatsApp. Regístrate con mi link: $_linkInvitar',
                   ),

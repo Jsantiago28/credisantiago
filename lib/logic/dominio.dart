@@ -7,4 +7,4 @@ import 'package:flutter/foundation.dart';
 String get kDominioBase => kIsWeb ? Uri.base.origin : kDominioPublicado;
 
 /// Dónde está publicada (Cloudflare Pages). Cambiar si algún día hay dominio propio.
-const kDominioPublicado = 'https://credisantiago.pages.dev';
+const kDominioPublicado = 'https://credigestor.pages.dev';

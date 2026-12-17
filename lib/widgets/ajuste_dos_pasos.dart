@@ -217,7 +217,7 @@ class _ActivarDosPasosScreenState extends State<ActivarDosPasosScreen> {
                       '(gratis, en Play Store o App Store).',
                       style: TextStyle(color: AppColors.grey),
                     ),
-                    _paso(2, 'Agrega CrediSantiago en esa app'),
+                    _paso(2, 'Agrega CrediGestor en esa app'),
                     if (android) ...[
                       ElevatedButton.icon(
                         onPressed: () => launchUrl(Uri.parse(datos.uri),
@@ -283,7 +283,7 @@ class _ActivarDosPasosScreenState extends State<ActivarDosPasosScreen> {
                     const SizedBox(height: 12),
                     Text(
                       'Guarda bien el teléfono con la app: si lo pierdes, escríbele al soporte de '
-                      'CrediSantiago para que te quiten los dos pasos.',
+                      'CrediGestor para que te quiten los dos pasos.',
                       style: TextStyle(color: AppColors.grey, fontSize: 12),
                     ),
                   ],

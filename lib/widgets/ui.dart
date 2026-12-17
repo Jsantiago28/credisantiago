@@ -92,7 +92,7 @@ void darBienvenida(BuildContext context, String nombre) {
           const LogoApp(tamano: 28),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(primero.isEmpty ? '¡Bienvenido a CrediSantiago!' : '¡Bienvenido, $primero!',
+            child: Text(primero.isEmpty ? '¡Bienvenido a CrediGestor!' : '¡Bienvenido, $primero!',
                 style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
           ),
         ],
@@ -101,7 +101,7 @@ void darBienvenida(BuildContext context, String nombre) {
   });
 }
 
-/// El logo de CrediSantiago (la "C" con la flecha), con las esquinas
+/// El logo de CrediGestor (la "C" con la flecha), con las esquinas
 /// redondeadas como un ícono de app.
 class LogoApp extends StatelessWidget {
   final double tamano;
@@ -112,13 +112,13 @@ class LogoApp extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(tamano * 0.22),
       child: Image.asset('assets/branding/icono.png',
-          width: tamano, height: tamano, fit: BoxFit.cover, semanticLabel: 'CrediSantiago'),
+          width: tamano, height: tamano, fit: BoxFit.cover, semanticLabel: 'CrediGestor'),
     );
   }
 }
 
 /// El logo del negocio del prestamista (el que subió en "Mi recibo"); si no
-/// tiene, o mientras carga, el de CrediSantiago.
+/// tiene, o mientras carga, el de CrediGestor.
 class LogoNegocio extends StatelessWidget {
   /// Dónde está el logo (profiles.recibo_logo), o null.
   final String? logo;

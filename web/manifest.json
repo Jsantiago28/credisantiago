@@ -1,6 +1,6 @@
 {
-    "name": "CrediSantiago",
-    "short_name": "CrediSantiago",
+    "name": "CrediGestor",
+    "short_name": "CrediGestor",
     "id": "/app",
     "start_url": "/app",
     "scope": "/",

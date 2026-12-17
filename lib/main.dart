@@ -44,7 +44,7 @@ class PrestamistasRDApp extends StatelessWidget {
 
   Widget _app() {
     return MaterialApp(
-      title: 'CrediSantiago',
+      title: 'CrediGestor',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.app(),
       onGenerateRoute: (settings) {

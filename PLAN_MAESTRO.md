@@ -1,13 +1,13 @@
-# CREDISANTIAGO (antes Prestamistas RD) — Plan Maestro v4 (23-09-2026)
+# CREDIGESTOR (antes CrediSantiago y Prestamistas RD) — Plan Maestro v4 (23-09-2026)
 
 **Stack:** Flutter (Web; Android pendiente) + Supabase (proyecto `twhwjttwpliudqkkgzsq`)
-**Publicada en:** https://credisantiago.pages.dev (Cloudflare Pages, desde el 31-10-2026; la dirección vieja credisantiago.netlify.app manda a la nueva) — link de clientes: `/s/{slug}`
+**Publicada en:** https://credigestor.pages.dev (Cloudflare Pages, desde el 31-10-2026; la dirección vieja credisantiago.netlify.app manda a la nueva) — link de clientes: `/s/{slug}`
 **Admin de la app:** applej904@gmail.com
 **Pruebas automáticas:** 264, todas pasan (`flutter test`)
 
 > ⚠️ **Nombre comercial:** "PRESTAMISTAS RD BY MITCHELL CASTILLO" está registrado en ONAPI (2020, préstamos personales y comerciales). Antes de **vender u ofrecer** la app hay que elegir otro nombre, buscarlo en ONAPI, registrarlo y comprar el dominio. Para uso propio se puede seguir usando.
 >
-> ✅ **Nombre nuevo: CrediSantiago** (decidido el 14-10-2026). En internet no apareció nadie usándolo. **Falta buscarlo y registrarlo en ONAPI** (https://www.onapi.gob.do/index.php/busqueda-de-signos-nombres-y-marcas: CREDISANTIAGO, CREDI SANTIAGO) antes de venderla. Ya está cambiado en la app (título, encabezado, login, nombre al instalarla, mensajes y archivos Excel). Fuera del código faltan: las plantillas de correo y el remitente en Supabase, y la dirección de Netlify (se dejó credisantiago.netlify.app para no romper los links /s/... ya enviados). El código interno (paquete prestamistas_rd, repositorio) no se cambia.
+> ✅ **Nombre de producto: CrediGestor** (16-12-2026). Nombre genérico para venderla: cada prestamista que la compra pone su nombre y su logo dentro de la app. La web pasó a https://credigestor.pages.dev; la vieja credisantiago.pages.dev manda a la nueva (los links /s/ e /i/ ya enviados siguen sirviendo). No se cambian el identificador de Android (`com.credisantiago.app`) ni la llave de firma, para que los teléfonos que ya la tienen puedan actualizar. El nombre anterior era CrediSantiago (14-10-2026). Falta: Supabase → Authentication → URL Configuration (Site URL y Redirect URLs a credigestor.pages.dev), buscar CREDIGESTOR en ONAPI y ver si credigestor.com está libre.
 
 ---
 
@@ -23,7 +23,7 @@
 | Ruta de cobro en mapa | ✅ Completo |
 | Seguridad (fotos privadas, datos por prestamista) | ✅ Completo |
 | Venta a otros prestamistas (registro con aprobación, planes) | ✅ Con activación manual; falta el cobro en línea |
-| Nombre, dominio y términos | 🔨 Nombre elegido: CrediSantiago (14-10-2026); faltan ONAPI, dominio y términos |
+| Nombre, dominio y términos | 🔨 Nombre elegido: CrediGestor (14-10-2026); faltan ONAPI, dominio y términos |
 | Respaldo de datos (Supabase Pro) | ⬜ Pendiente (lo contrata el dueño) |
 | Historial de cambios del cliente (y cambiar fotos) | ✅ Completo |
 | Gestiones y acuerdos de cobro (promesas de pago) | ✅ Completo |
@@ -205,7 +205,7 @@ La app ya hace todo lo que un prestamista necesita (solicitudes por link, prést
 - ⬜ Admin → Ajustes: WhatsApp de soporte y las cuentas de banco (BHD y Popular).
 - ⬜ Limpiar los datos de prueba con `supabase/limpieza_datos_de_prueba.sql`.
 - ⬜ Prueba piloto: 3 a 5 prestamistas reales por 2-4 semanas (y una impresora térmica de verdad).
-- ⬜ ONAPI: registrar el nombre CrediSantiago.
+- ⬜ ONAPI: registrar el nombre CrediGestor.
 - ⬜ Contador: RNC y cómo declarar lo que se cobre por los planes.
 - ⬜ Cambiar la contraseña de aplicación de Gmail (se escribió en el chat).
 
@@ -217,22 +217,22 @@ La app ya hace todo lo que un prestamista necesita (solicitudes por link, prést
 - ✅ El cobrador ve la foto de la cara de sus clientes (18-10-2026; tocarla la agranda). Entrar con WhatsApp/SMS: descartado por el dueño (18-10-2026).
 - ✅ Funcionar sin internet (19-10-2026), con vigilancia contra trampas en la base de datos.
 
-**3. Cuando haya dinero:** dominio credisantiago.com (US$10.46/año), correo con el dominio (Resend, gratis), Google Play (US$25 una vez), Supabase Pro (US$25/mes, con unos 5 prestamistas pagando) y avisos al instante con Firebase.
+**3. Cuando haya dinero:** dominio credigestor.com (US$10.46/año), correo con el dominio (Resend, gratis), Google Play (US$25 una vez), Supabase Pro (US$25/mes, con unos 5 prestamistas pagando) y avisos al instante con Firebase.
 
 **4. Bloqueado:** app de iPhone (US$99/año + una Mac). En iPhone se usa la web.
 
 ### A. Imprescindible antes de cobrarle a alguien
-1. ⬜ **ONAPI:** buscar y registrar "CrediSantiago" (nombre comercial y marca). Sin esto, otro puede registrarlo y obligarte a cambiar el nombre.
-2. ✅ (18-10-2026: `web/terminos.html` y `web/privacidad.html`, en /terminos y /privacidad; casilla obligatoria al registrarse y al enviar la solicitud; se anota cuándo se aceptó) **Términos de uso y política de privacidad** (Ley 172-13 de datos personales), publicados en la web y aceptados con una casilla al registrarse (prestamista) y al enviar la solicitud (cliente). La app guarda cédulas, fotos e ingresos: es lo mínimo. Deben decir que CrediSantiago es una herramienta y **no presta dinero** (cada prestamista responde por sus préstamos). Se pueden redactar en la app sin abogado (decisión del dueño, 14-10-2026).
+1. ⬜ **ONAPI:** buscar y registrar "CrediGestor" (nombre comercial y marca). Sin esto, otro puede registrarlo y obligarte a cambiar el nombre.
+2. ✅ (18-10-2026: `web/terminos.html` y `web/privacidad.html`, en /terminos y /privacidad; casilla obligatoria al registrarse y al enviar la solicitud; se anota cuándo se aceptó) **Términos de uso y política de privacidad** (Ley 172-13 de datos personales), publicados en la web y aceptados con una casilla al registrarse (prestamista) y al enviar la solicitud (cliente). La app guarda cédulas, fotos e ingresos: es lo mínimo. Deben decir que CrediGestor es una herramienta y **no presta dinero** (cada prestamista responde por sus préstamos). Se pueden redactar en la app sin abogado (decisión del dueño, 14-10-2026).
 3. ✅ (18-10-2026: Perfil y "Yo" del cobrador → Borrar mi cuenta, escribiendo BORRAR; página /borrar-cuenta para Google Play) **Borrar mi cuenta** desde la app (y un enlace web para pedirlo): lo exige Google Play y la Ley 172-13 (derecho a borrar los datos). Hoy no existe.
 4. ⬜ **Prueba piloto** con 3 a 5 prestamistas reales durante 2-4 semanas (web y APK), anotando fallas. Hasta ahora solo lo ha probado el dueño. Incluye probar la **impresora térmica** con una real.
 5. 🔨 (18-10-2026: consultas listas en `supabase/limpieza_datos_de_prueba.sql`, que primero solo muestran; falta que el dueño elija qué borrar) **Datos de prueba:** borrar o arreglar los préstamos de prueba (john, aquiles, cédulas repetidas como la de "maurelis garcia") antes de manejar carteras reales.
 6. ⬜ **Cobro de los planes:** poner en Admin → Ajustes el WhatsApp de soporte y las cuentas (texto listo); decidir si el plan se activa al subir el comprobante (opción A), con un toque del admin (B) o con tarjeta (C, más adelante).
 
 ### B. Muy recomendable al lanzar
-7. ⏸️ **Dominio propio** `credisantiago.com` — **pospuesto por dinero (18-10-2026)**. El 17-10-2026 estaba **libre**. Se compra en **Cloudflare** (dash.cloudflare.com → Domains → Registrations → buscar credisantiago.com): **US$10.46 al año y renueva al mismo precio**, privacidad gratis, ya hay cuenta con applej904@gmail.com. Plan B si no hay tarjeta: Namecheap con PayPal (~US$11 el primer año). Al comprarlo: apagar la traducción de Edge antes de pagar (traduce "santiago" como "santihace"), elegir solo el .com, 1 año con renovación automática. Después: conectarlo a Netlify, cambiar la dirección en la app (`kDominioPublicado`) y en Supabase (Site URL y Redirect URLs), y configurar el correo con Resend. Hosting: seguir con Netlify (gratis). Riesgo de esperar: que alguien lo compre antes.
+7. ⏸️ **Dominio propio** `credigestor.com` — **pospuesto por dinero (18-10-2026)**. El 17-10-2026 estaba **libre**. Se compra en **Cloudflare** (dash.cloudflare.com → Domains → Registrations → buscar credigestor.com): **US$10.46 al año y renueva al mismo precio**, privacidad gratis, ya hay cuenta con applej904@gmail.com. Plan B si no hay tarjeta: Namecheap con PayPal (~US$11 el primer año). Al comprarlo: apagar la traducción de Edge antes de pagar (traduce "santiago" como "santihace"), elegir solo el .com, 1 año con renovación automática. Después: conectarlo a Netlify, cambiar la dirección en la app (`kDominioPublicado`) y en Supabase (Site URL y Redirect URLs), y configurar el correo con Resend. Hosting: seguir con Netlify (gratis). Riesgo de esperar: que alguien lo compre antes.
 8. ⬜ **Correo de la app con el dominio** (Resend gratis hasta 3,000 correos/mes): hoy sale de un Gmail personal (applej904), con límite de ~500/día, riesgo de caer en spam y se rompe si cambia la contraseña de Google.
-9. ✅ (18-10-2026: `web/presentacion.html` en la dirección principal; la app pasa a /app; los links /s/ e /i/ siguen igual) **Página de presentación** en la dirección principal: qué es CrediSantiago, precios, "Registrarme" y WhatsApp. Hoy la dirección principal abre directo el login.
+9. ✅ (18-10-2026: `web/presentacion.html` en la dirección principal; la app pasa a /app; los links /s/ e /i/ siguen igual) **Página de presentación** en la dirección principal: qué es CrediGestor, precios, "Registrarme" y WhatsApp. Hoy la dirección principal abre directo el login.
 10. ⬜ **Google Play** (US$25 una vez): las actualizaciones llegan solas. Pide política de privacidad (punto 2), borrar cuenta (punto 3), formulario de "Seguridad de los datos" y la **declaración de funciones financieras**; por ser de préstamos, Google la revisa con más cuidado.
 11. ✅ (18-10-2026: Admin → Ajustes, última versión y enlace) **Aviso de "versión nueva"** dentro del APK mientras no esté en Google Play.
 12. ⬜ **Respaldo de las fotos y contratos firmados:** la copia semanal solo guarda la base de datos, no los archivos. Con Supabase Pro (US$25/mes) hay copias diarias; contratarlo cuando haya ~5 prestamistas pagando o las fotos se acerquen a 1 GB.
@@ -253,7 +253,7 @@ La app ya hace todo lo que un prestamista necesita (solicitudes por link, prést
 | Qué | Costo | Cuándo |
 |---|---|---|
 | Netlify, Supabase gratis, GitHub, Resend | US$0 | Ya |
-| Dominio credisantiago.com | ~US$12 al año | Al lanzar |
+| Dominio credigestor.com | ~US$12 al año | Al lanzar |
 | Google Play | US$25 una sola vez | Al lanzar |
 | Registro ONAPI (nombre y marca) | Ver tarifas de ONAPI | Antes de vender |
 | Supabase Pro | US$25 al mes | Con ~5 prestamistas pagando |
@@ -341,7 +341,7 @@ Con esto, el mercado cobra **entre RD$180 y RD$400 al mes**. Nuestro Básico de 
    - El ticket es texto ESC/POS (`lib/logic/ticket.dart`) con tabla PC850 para acentos y ñ, igual al recibo PDF. En iPhone no hay forma: se usa el PDF.
    - Al comprar impresora: preferir una que diga **BLE** o "Bluetooth 4.0" (sirve de las dos formas).
 5. ✅ **Contrato de préstamo en PDF** — hecho el 13-10-2026 (`migracion_2026_10_13_contrato.sql`). En la ficha del cliente, cada préstamo tiene "Contrato": papel carta con las partes, el monto en números y en letras, la tabla de condiciones (tasa, total, cuotas, frecuencia, primer y último pago, mora) y el calendario de pagos al final. Todo sale de la app; solo las firmas van a mano. La cédula o RNC y la ciudad del prestamista se ponen en Perfil → "Personalizar mi recibo y contrato" (si faltan, sale una raya). El dueño decidió (14-10-2026) no pasarlo por un abogado por ahora.
-6. 🔨 **App de Android (APK)** — preparada el 14-10-2026: carpeta `android/` (identificador `com.credisantiago.app`, nombre CrediSantiago), Excel e importar con `lib/archivos/archivos_io.dart` (selector de archivos y menú de compartir), impresora con RawBT (`lib/impresion/impresora_io.dart`; el Bluetooth directo es solo web). Se reparte el APK directo por WhatsApp; Google Play (US$25 una vez) queda para después. Ver "Cómo sacar el APK".
+6. 🔨 **App de Android (APK)** — preparada el 14-10-2026: carpeta `android/` (identificador `com.credisantiago.app`, nombre CrediGestor), Excel e importar con `lib/archivos/archivos_io.dart` (selector de archivos y menú de compartir), impresora con RawBT (`lib/impresion/impresora_io.dart`; el Bluetooth directo es solo web). Se reparte el APK directo por WhatsApp; Google Play (US$25 una vez) queda para después. Ver "Cómo sacar el APK".
 7. **GPS de cobradores.** *(Grande; más adelante.)*
 8. ✅ **Importar clientes y préstamos desde Excel** — hecho el 29-09-2026. Clientes → ícono de subir archivo: "Descargar plantilla" (nombre, cédula, teléfono, dirección y, si tiene préstamo en la calle, monto, interés, frecuencia, plazo, fecha y lo que ya pagó), "Elegir archivo" (.xlsx o CSV). Antes de guardar muestra cada fila: lista, ya existe (misma cédula) o con errores en palabras. Lo ya pagado se guarda como un cobro "importado" del día del préstamo: cubre las primeras cuotas (las atrasadas que falten generan mora desde su fecha) y **no cuenta en la caja ni en las gráficas**. Respeta el límite de clientes del plan. Solo en la web por ahora (el APK necesita otra forma de elegir archivos).
 
@@ -355,7 +355,7 @@ Con esto, el mercado cobra **entre RD$180 y RD$400 al mes**. Nuestro Básico de 
 2. **Préstamos de prueba sin cronograma** (creados en las primeras fases, como los de john y aquiles): no tienen fechas, así que nunca salen atrasados ni cobran mora. Cancelarlos, si no tienen cobros, y hacerlos de nuevo con "Nuevo préstamo". Si alguno es real, pasarle las fechas.
 
 ### B. Antes de vender u ofrecer la app
-3. **Nombre nuevo: CrediSantiago** (elegido el 14-10-2026; ya cambiado en la app). Falta: buscar en ONAPI (Nombre comercial y Marca) y registrarlo. Después se cambia en toda la app: título, ícono, encabezado, recibos, mensajes de WhatsApp y sello del formulario.
+3. **Nombre nuevo: CrediGestor** (16-12-2026, antes CrediSantiago; ya cambiado en la app). Falta: buscar en ONAPI (Nombre comercial y Marca) y registrarlo. Después se cambia en toda la app: título, ícono, encabezado, recibos, mensajes de WhatsApp y sello del formulario.
 4. **Dominio propio** con el nombre nuevo (unos US$10–15 al año). Al cambiarlo, actualizar:
    - Supabase → Authentication → URL Configuration;
    - `kDominioPublicado` en `lib/screens/link_generado_screen.dart`.
@@ -400,7 +400,7 @@ Con esto, el mercado cobra **entre RD$180 y RD$400 al mes**. Nuestro Básico de 
 | Colores | Dos modos: **Claro** (fondo gris claro, tarjetas blancas; el de siempre, se lee mejor al sol) y **Oscuro** (el original). Cada quien lo elige en Perfil → Apariencia (el cobrador en "Yo") y se guarda en ese teléfono. Los colores se piden a `AppColors` (`lib/theme/app_theme.dart`), nunca fijos: así salen bien en los dos modos. El formulario público del cliente siempre es claro y azul. |
 
 ## Decisiones abiertas
-- **Nombre comercial:** CrediSantiago, falta confirmarlo y registrarlo en ONAPI.
+- **Nombre comercial:** CrediGestor, falta confirmarlo y registrarlo en ONAPI.
 - **Ley 172-13:** confirmar si se cumple antes de decirlo en el formulario.
 
 ---
@@ -454,13 +454,13 @@ En `supabase/`, **en este orden**. Todas se pueden correr más de una vez sin pr
 
 ## Cómo sacar el APK de Android
 1. En esta PC ya están Java 17 y el Android SDK, en `C:\Users\ypena\android` (instalados sin administrador). Antes de compilar: `JAVA_HOME=C:\Users\ypena\android\jdk` y `ANDROID_HOME=C:\Users\ypena\android\sdk`.
-2. `flutter build apk --release` → queda en `build\app\outputs\flutter-apk\app-release.apk` (se copia al escritorio como `CrediSantiago.apk`). Se manda por WhatsApp o Drive; al instalar, Android pide permitir "instalar apps desconocidas".
+2. `flutter build apk --release` → queda en `build\app\outputs\flutter-apk\app-release.apk` (se copia al escritorio como `CrediGestor.apk`). Se manda por WhatsApp o Drive; al instalar, Android pide permitir "instalar apps desconocidas".
 3. ⚠️ **La llave de firma** está en `C:\Users\ypena\android\credisantiago-firma.jks` y su contraseña en `android\key.properties` (los dos fuera de GitHub; copia en el correo y en Drive). **Si se pierde, los teléfonos no podrán actualizar la app.**
 4. Para cada versión nueva, subir `version:` en `pubspec.yaml` (ej. `1.0.6+7` → `1.0.7+8`): Android no instala encima una versión con el mismo número. El APK se saca solo cuando se terminan todos los cambios del día.
 
 ## Cómo publicar una versión nueva (web)
 1. **Automático:** al guardar en GitHub (rama main) corren las pruebas (CI) y, si pasan, "Publicar web" sube la web a Cloudflare Pages. Necesita los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en GitHub.
-2. **A mano desde la PC** (con `npx wrangler@3 login` hecho): `flutter build web --release` y `npx wrangler@3 pages deploy build/web --project-name=credisantiago --branch=main`. Las reglas de direcciones están en `web/_redirects` y las cabeceras de seguridad en `web/_headers`. Ya no se usa el zip de Netlify.
+2. **A mano desde la PC** (con `npx wrangler@3 login` hecho): `flutter build web --release` y `npx wrangler@3 pages deploy build/web --project-name=credigestor --branch=main`. Las reglas de direcciones están en `web/_redirects` y las cabeceras de seguridad en `web/_headers`. Ya no se usa el zip de Netlify.
 3. En el celular, cerrar la pestaña y abrir de nuevo.
 4. Si se agregó una librería nueva, en la computadora hay que detener y volver a correr `flutter run` (la `R` no alcanza).
 

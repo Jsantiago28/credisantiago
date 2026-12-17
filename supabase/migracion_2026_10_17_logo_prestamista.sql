@@ -3,7 +3,7 @@
 -- El prestamista sube su logo en Perfil → "Personalizar mi recibo y
 -- contrato". Ya salía en sus recibos; ahora también en su app y en el
 -- formulario /s/{slug} que llenan sus clientes. El link para invitar a
--- otros prestamistas (/i/...) sigue con el logo de CrediSantiago.
+-- otros prestamistas (/i/...) sigue con el logo de CrediGestor.
 --
 -- El formulario lo abre un cliente SIN sesión, así que:
 --   1. prestamista_del_link también entrega dónde está el logo;

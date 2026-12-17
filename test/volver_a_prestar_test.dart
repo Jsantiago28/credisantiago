@@ -34,11 +34,11 @@ void main() {
 
     test('el mensaje invita a pedir otro con el link', () {
       final m = mensajeVolverAPrestar(
-          nombreCliente: 'Pedro Martínez', link: 'https://credisantiago.pages.dev/s/nunez');
+          nombreCliente: 'Pedro Martínez', link: 'https://credigestor.pages.dev/s/nunez');
       expect(
           m,
           'Hola Pedro, usted cumplió con su préstamo. Si necesita otro, aquí estoy. '
-          'Puede pedirlo aquí: https://credisantiago.pages.dev/s/nunez');
+          'Puede pedirlo aquí: https://credigestor.pages.dev/s/nunez');
     });
 
     test('sin link, el mensaje sale igual', () {

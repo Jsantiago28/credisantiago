@@ -42,7 +42,7 @@ class DosPasos {
     }
     final r = await _mfa.enroll(
       factorType: FactorType.totp,
-      issuer: 'CrediSantiago',
+      issuer: 'CrediGestor',
       friendlyName: 'App de códigos',
     );
     final totp = r.totp!;

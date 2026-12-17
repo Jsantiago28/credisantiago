@@ -78,7 +78,7 @@ class Recordatorio {
     await _avisos.zonedSchedule(
       id: _id,
       title: 'Cobros de hoy',
-      body: 'Abre CrediSantiago y revisa a quién te toca cobrar hoy.',
+      body: 'Abre CrediGestor y revisa a quién te toca cobrar hoy.',
       scheduledDate: proximaVez(tz.TZDateTime.now(tz.local), hora),
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(

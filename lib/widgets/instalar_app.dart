@@ -5,7 +5,7 @@ import '../instalar/instalar.dart';
 import '../theme/app_theme.dart';
 import 'ui.dart';
 
-/// Inicio (solo en la web del celular): tarjeta para poner CrediSantiago en
+/// Inicio (solo en la web del celular): tarjeta para poner CrediGestor en
 /// la pantalla de inicio, como una app. Con Chrome o Samsung basta un botón;
 /// en iPhone se explican los dos pasos. No sale si ya está instalada, en el
 /// APK, en la computadora, ni por [diasOculta] días después de "No ahora".
@@ -79,7 +79,7 @@ class _TarjetaInstalarState extends State<TarjetaInstalar> {
     if (instalada) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content:
-              Text('Listo: CrediSantiago quedó en tu pantalla de inicio.')));
+              Text('Listo: CrediGestor quedó en tu pantalla de inicio.')));
     }
   }
 
@@ -90,8 +90,8 @@ class _TarjetaInstalarState extends State<TarjetaInstalar> {
     }
 
     final titulo = _estado == Instalacion.conBoton
-        ? 'Instala CrediSantiago en tu celular'
-        : 'Pon CrediSantiago en tu pantalla de inicio';
+        ? 'Instala CrediGestor en tu celular'
+        : 'Pon CrediGestor en tu pantalla de inicio';
 
     return Panel(
       key: const Key('tarjeta-instalar'),
@@ -133,7 +133,7 @@ class _TarjetaInstalarState extends State<TarjetaInstalar> {
                 key: const Key('instalar-boton'),
                 onPressed: _instalar,
                 icon: const Icon(Icons.add_to_home_screen_rounded),
-                label: const Text('Instalar CrediSantiago'),
+                label: const Text('Instalar CrediGestor'),
               ),
             Instalacion.iphone => const _Pasos([
                 (

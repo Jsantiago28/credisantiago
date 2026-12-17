@@ -297,7 +297,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const LogoApp(tamano: 52),
           const SizedBox(width: 12),
           Text(
-            'CrediSantiago',
+            'CrediGestor',
             style: Theme.of(context)
                 .textTheme
                 .titleLarge

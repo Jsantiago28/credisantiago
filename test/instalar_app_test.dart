@@ -25,7 +25,7 @@ void main() {
   testWidgets('con Chrome sale el botón Instalar y lo usa', (tester) async {
     var pidio = false;
     await mostrar(tester, Instalacion.conBoton, instalar: () async => pidio = true);
-    expect(find.text('Instala CrediSantiago en tu celular'), findsOneWidget);
+    expect(find.text('Instala CrediGestor en tu celular'), findsOneWidget);
     await tester.tap(find.byKey(const Key('instalar-boton')));
     await tester.pumpAndSettle();
     expect(pidio, isTrue);

@@ -77,7 +77,7 @@ class _CodigoDosPasosScreenState extends State<CodigoDosPasosScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Tienes la verificación en dos pasos. Abre tu app de códigos '
-                    '(Google Authenticator u otra) y escribe los 6 números de CrediSantiago.',
+                    '(Google Authenticator u otra) y escribe los 6 números de CrediGestor.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.grey),
                   ),
@@ -112,7 +112,7 @@ class _CodigoDosPasosScreenState extends State<CodigoDosPasosScreen> {
                   const SizedBox(height: 16),
                   Text(
                     '¿Perdiste el teléfono con la app de códigos? Escríbele al soporte de '
-                    'CrediSantiago por WhatsApp para que te la quiten.',
+                    'CrediGestor por WhatsApp para que te la quiten.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.grey, fontSize: 13),
                   ),

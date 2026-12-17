@@ -1,4 +1,4 @@
-# Publica la web en Cloudflare Pages (https://credisantiago.pages.dev) cuando
+# Publica la web en Cloudflare Pages (https://credigestor.pages.dev) cuando
 # las pruebas (CI) terminan en verde en main. También se puede correr a mano:
 # Actions → "Publicar web" → Run workflow.
 #
@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PROYECTO: credisantiago
+  PROYECTO: credigestor
 
 jobs:
   comprobar:
