@@ -1,0 +1,28 @@
+# Una sola vez (16-12-2026): las cuentas nuevas entran sin confirmar el correo
+# (mailer_autoconfirm). Solo toca ese ajuste. Se borra después de usarlo.
+name: Auth sin confirmar correo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cambiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      API: https://api.supabase.com/v1/projects/twhwjttwpliudqkkgzsq/config/auth
+    steps:
+      - name: Cambiar
+        run: |
+          set -euo pipefail
+          antes=$(curl -sf -H "Authorization: Bearer $TOKEN" "$API")
+          echo "ANTES  mailer_autoconfirm: $(echo "$antes" | jq -r .mailer_autoconfirm)"
+          curl -sf -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            -d '{"mailer_autoconfirm": true}' "$API" > /dev/null
+          despues=$(curl -sf -H "Authorization: Bearer $TOKEN" "$API")
+          echo "DESPUES mailer_autoconfirm: $(echo "$despues" | jq -r .mailer_autoconfirm)"
+          [ "$(echo "$despues" | jq -r .mailer_autoconfirm)" = "true" ]

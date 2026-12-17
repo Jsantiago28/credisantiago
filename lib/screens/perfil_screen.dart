@@ -4,7 +4,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/ajuste_dos_pasos.dart';
 import '../widgets/ajuste_recordatorio.dart';
 import '../widgets/reportar_problema.dart';
 import '../widgets/legal.dart';
@@ -150,15 +149,14 @@ class _PerfilScreenState extends State<PerfilScreen> {
                     Icon(Icons.card_giftcard_rounded, color: AppColors.green),
                     const SizedBox(width: 12),
                     const Expanded(
-                      child: Text('Gana 1 mes gratis',
+                      child: Text('Recomienda CrediGestor',
                           style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Si un prestamista se registra con tu link y paga su primer plan, '
-                  'te regalamos 1 mes de tu plan.',
+                  'Comparte tu link con otros prestamistas para que la prueben gratis.',
                   style: TextStyle(color: AppColors.grey, fontSize: 12),
                 ),
                 const SizedBox(height: 8),
@@ -225,8 +223,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
           const SelectorColores(),
           const SizedBox(height: 8),
           const AjusteRecordatorio(),
-          const SizedBox(height: 8),
-          const AjusteDosPasos(),
           const SizedBox(height: 8),
           BotonReportarProblema(nombre: (perfil['nombre'] as String?) ?? ''),
           const SizedBox(height: 8),

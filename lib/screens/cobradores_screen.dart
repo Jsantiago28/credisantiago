@@ -92,7 +92,7 @@ class _CobradoresScreenState extends State<CobradoresScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(mensaje),
       action: SnackBarAction(
-        label: 'Ver planes',
+        label: 'Comprar la app',
         onPressed: () =>
             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlanesScreen())),
       ),
@@ -168,10 +168,9 @@ class _CobradoresScreenState extends State<CobradoresScreen> {
                 children: [
                   Text(
                     _limite == null
-                        ? 'Tu plan permite cobradores sin límite. Tienes ${plural(_activos, 'activo', 'activos')}.'
-                        : _limite == 0
-                            ? 'Tu plan no incluye cobradores. Con el Básico tienes 1 y con el Pro, 3.'
-                            : 'Tu plan permite ${plural(_limite ?? 0, 'cobrador', 'cobradores')}. Tienes ${plural(_activos, 'activo', 'activos')}.',
+                        ? 'Cobradores sin límite. Tienes ${plural(_activos, 'activo', 'activos')}.'
+                        : 'En la prueba puedes tener ${plural(_limite ?? 0, 'cobrador', 'cobradores')}. '
+                            'Tienes ${plural(_activos, 'activo', 'activos')}. Compra la app para tener todos los que quieras.',
                     style: TextStyle(color: AppColors.grey),
                   ),
                   const SizedBox(height: 4),

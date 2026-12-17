@@ -19,19 +19,11 @@ Future<void> abrir(WidgetTester tester, Widget pantalla, {double alto = 1600}) a
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('para registrarse hay que aceptar los Términos y la Privacidad', (tester) async {
+  testWidgets('al entrar se ven los Términos y la Privacidad que se aceptan', (tester) async {
     await abrir(tester, const LoginScreen());
-    await tester.tap(find.text('Registrarme'));
-    await tester.pump();
-    expect(find.text('Términos de uso'), findsOneWidget);
-    expect(find.text('Política de privacidad'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextField).at(0), 'juan@correo.com');
-    await tester.enterText(find.byType(TextField).at(1), 'clave1234');
-    await tester.enterText(find.byType(TextField).at(2), 'clave1234');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Crear cuenta'));
-    await tester.pump();
-    expect(find.textContaining('acepta los Términos'), findsOneWidget);
+    expect(find.textContaining('aceptas los'), findsOneWidget);
+    expect(find.text('Términos'), findsOneWidget);
+    expect(find.text('Privacidad'), findsOneWidget);
   });
 
   testWidgets('el cliente autoriza el uso de sus datos antes de enviar', (tester) async {

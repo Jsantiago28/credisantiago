@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../logic/calculo_prestamo.dart' show fechaSql;
 import '../logic/planes.dart';
 import '../services/errores.dart';
 import '../services/supabase_service.dart';
@@ -91,32 +90,6 @@ class _AdminScreenState extends State<AdminScreen> {
       _cargar();
     } catch (e) {
       mensajero.showSnackBar(SnackBar(content: Text('No se pudo: $e')));
-    }
-  }
-
-  /// Perdió el teléfono con la app de códigos: se le quitan los dos pasos y
-  /// entra solo con la contraseña (después los puede activar de nuevo).
-  Future<void> _quitarDosPasos(Map<String, dynamic> p) async {
-    final si = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('¿Quitarle los dos pasos a ${p['nombre']}?'),
-        content: const Text('Hazlo solo si te lo pidió y confirmaste que es esa persona '
-            '(por ejemplo, por WhatsApp desde su número). Después entra solo con la contraseña.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('No')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Quitarlos')),
-        ],
-      ),
-    );
-    if (si != true || !mounted) return;
-    final mensajero = ScaffoldMessenger.of(context);
-    try {
-      await SupabaseService.instance.adminQuitarDosPasos(p['id'] as String);
-      mensajero.showSnackBar(SnackBar(content: Text('Listo: ${p['nombre']} ya entra sin el código.')));
-    } catch (e, pila) {
-      registrarError(e, pila, 'ADMIN QUITAR DOS PASOS');
-      mensajero.showSnackBar(SnackBar(content: Text('No se pudo. ${mensajeError(e)}')));
     }
   }
 
@@ -221,51 +194,6 @@ class _AdminScreenState extends State<AdminScreen> {
     } catch (e) {
       mensajero.showSnackBar(SnackBar(content: Text('No se pudo guardar: $e')));
     }
-  }
-
-  Future<void> _elegirPlan(Map<String, dynamic> p) async {
-    final elegido = await showModalBottomSheet<String>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Cambiar plan', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            ),
-            for (final plan in _planes)
-              ListTile(
-                title: Text(plan['nombre'] as String? ?? ''),
-                subtitle: Text(
-                    '${rd(plan['precio_mensual'] as num? ?? 0)}/mes · '
-                    '${plan['max_clientes'] == null ? 'sin límite' : 'hasta ${plan['max_clientes']} clientes'}'),
-                trailing: plan['id'] == p['plan']
-                    ? Icon(Icons.check, color: AppColors.green)
-                    : null,
-                onTap: () => Navigator.of(ctx).pop(plan['id'] as String),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (elegido == null) return;
-    if (elegido != 'gratis' && !await _cedulaOConfirmar(p)) return;
-    // Plan pagado: vence en un mes desde hoy (o se mantiene si ya tenía
-    // fecha futura). Gratis: sin vencimiento.
-    final vence = DateTime.tryParse(p['plan_vence'] as String? ?? '');
-    await _cambiar(
-      p,
-      {
-        'plan': elegido,
-        'plan_vence': elegido == 'gratis'
-            ? null
-            : fechaSql(vence != null && vence.isAfter(DateTime.now())
-                ? vence
-                : nuevaFechaVence(null, DateTime.now())),
-      },
-      'Plan cambiado',
-    );
   }
 
   /// Registrar una mensualidad recibida: plan, 1/3/12 meses, monto (ya
@@ -785,16 +713,23 @@ class _AdminScreenState extends State<AdminScreen> {
                   icon: const Icon(Icons.block, size: 18),
                   label: const Text('Suspender'),
                 ),
-              TextButton.icon(
-                onPressed: () => _elegirPlan(p),
-                icon: const Icon(Icons.workspace_premium_rounded, size: 18),
-                label: const Text('Cambiar plan'),
-              ),
-              if (!esAdmin)
+              // La app se vende completa: Prueba (10 clientes) o Comprada.
+              if (!esAdmin && p['plan'] == 'gratis')
                 TextButton.icon(
-                  onPressed: () => _registrarPago(p),
-                  icon: const Icon(Icons.payments_rounded, size: 18),
-                  label: const Text('Registrar pago'),
+                  onPressed: () => _cambiar(
+                      p,
+                      {'plan': 'premium', 'plan_vence': null, 'aprobado': true},
+                      '${p['nombre']}: app comprada, sin límite'),
+                  icon: const Icon(Icons.workspace_premium_rounded, size: 18),
+                  label: const Text('Marcar como comprada'),
+                )
+              else if (!esAdmin)
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: AppColors.grey),
+                  onPressed: () => _cambiar(p, {'plan': 'gratis', 'plan_vence': null},
+                      '${p['nombre']} volvió a la prueba'),
+                  icon: const Icon(Icons.undo_rounded, size: 18),
+                  label: const Text('Volver a prueba'),
                 ),
               if (p['invitado_por'] != null &&
                   p['ya_pago'] == true &&
@@ -803,12 +738,6 @@ class _AdminScreenState extends State<AdminScreen> {
                   onPressed: () => _darPremio(p),
                   icon: const Icon(Icons.card_giftcard_rounded, size: 18),
                   label: Text('Dar premio a ${p['invitado_por_nombre'] ?? 'quien invitó'}'),
-                ),
-              if (!esAdmin)
-                TextButton.icon(
-                  onPressed: () => _quitarDosPasos(p),
-                  icon: const Icon(Icons.phonelink_erase_rounded, size: 18),
-                  label: const Text('Quitar dos pasos'),
                 ),
               if (whatsapp != null)
                 TextButton.icon(

@@ -5,7 +5,6 @@ import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/contacto.dart';
 import '../widgets/ui.dart';
-import 'registro_formal_screen.dart';
 
 /// Carga lo que necesitan las pantallas de planes: mi perfil, los planes,
 /// los ajustes (WhatsApp de soporte, cómo pagar) y cuántos clientes tengo.
@@ -25,16 +24,31 @@ Future<({Map<String, dynamic> perfil, List<Map<String, dynamic>> planes, Map<Str
   );
 }
 
-/// Aviso cuando el plan no deja agregar más clientes.
+/// Lo que cuesta la app (16-12-2026: se vende completa, pago único). Sale
+/// del plan "Comprada" (premium) en la base de datos; si no, este.
+const precioAppPorDefecto = 8700;
+
+/// Lo que incluye la compra.
+const incluyeLaCompra = [
+  'La app completa: clientes y cobradores sin límite',
+  'Con el nombre y el logo de tu negocio',
+  'Tu propio dominio y el hosting gratis el primer año',
+  '3 meses de soporte por WhatsApp',
+  'Te la dejamos instalada y lista para usar',
+  'Copia de seguridad diaria de tus datos',
+];
+
+/// Aviso cuando la prueba no deja agregar más clientes.
 Future<void> avisarLimitePlan(BuildContext context, LimitePlan e) {
   return showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.surface,
-      title: Text(e.limite == 0 ? 'Cuenta en revisión' : 'Llegaste al límite de tu plan'),
+      title: Text(e.limite == 0 ? 'Cuenta en revisión' : 'Llegaste a los ${e.limite} clientes de la prueba'),
       content: Text(e.limite == 0
           ? 'Tu cuenta todavía no está aprobada. Cuando el administrador la apruebe podrás agregar clientes.'
-          : 'Tu plan permite ${e.limite} clientes. Para agregar más, mejora tu plan.'),
+          : '¡Tu negocio está creciendo! Compra la app y agrega todos los clientes que quieras, '
+              'con tu nombre y tu logo.'),
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Ahora no')),
         if (e.limite > 0)
@@ -43,14 +57,14 @@ Future<void> avisarLimitePlan(BuildContext context, LimitePlan e) {
               Navigator.of(ctx).pop();
               Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlanesScreen()));
             },
-            child: const Text('Ver planes'),
+            child: const Text('Comprar la app'),
           ),
       ],
     ),
   );
 }
 
-/// Tarjeta "Mi plan" (en Perfil).
+/// Tarjeta de la prueba o de la app comprada (en Perfil).
 class TarjetaMiPlan extends StatefulWidget {
   const TarjetaMiPlan({super.key});
 
@@ -71,26 +85,26 @@ class _TarjetaMiPlanState extends State<TarjetaMiPlan> {
         final e = snap.data;
         if (e == null) {
           return snap.hasError
-              ? const SizedBox.shrink() // sin la migración de planes no se muestra
+              ? const SizedBox.shrink()
               : const Panel(child: Center(child: CircularProgressIndicator()));
         }
-        final dias = e.diasParaVencer(DateTime.now());
+        final comprada = e.planId != 'gratis';
         return Panel(
-          borde: (e.puedeAgregar ? AppColors.green : AppColors.amber).withValues(alpha: 0.5),
+          borde: (comprada || e.puedeAgregar ? AppColors.green : AppColors.amber).withValues(alpha: 0.5),
           onTap: () async {
             await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlanesScreen()));
             setState(() => _estado = _cargar());
           },
           child: Row(
             children: [
-              Icon(Icons.workspace_premium_rounded,
-                  color: e.puedeAgregar ? AppColors.green : AppColors.amber, size: 32),
+              Icon(comprada ? Icons.verified_rounded : Icons.workspace_premium_rounded,
+                  color: comprada || e.puedeAgregar ? AppColors.green : AppColors.amber, size: 32),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Plan ${e.nombre}',
+                    Text(comprada ? 'App comprada' : 'Estás probando la app',
                         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                     Text(
                       e.limite == null
@@ -98,25 +112,10 @@ class _TarjetaMiPlanState extends State<TarjetaMiPlan> {
                           : '${e.usados} de ${e.limite} clientes',
                       style: TextStyle(color: AppColors.grey),
                     ),
-                    if (e.vencido)
-                      Text('Tu plan pagado venció: estás en Gratis',
-                          style: TextStyle(color: AppColors.amber, fontSize: 12))
-                    else if (e.diasDeGraciaQuedan(DateTime.now()) case final gracia?)
-                      Text(
-                          'Tu plan venció. Renueva en $gracia día${gracia == 1 ? '' : 's'} '
-                          'para no perder nada.',
-                          style: TextStyle(
-                              color: AppColors.amber, fontSize: 13, fontWeight: FontWeight.w700))
-                    else if (dias != null)
-                      Text(
-                        dias <= 5 ? 'Vence en ${plural(dias, 'día', 'días')}' : 'Vence el ${fechaLarga(e.vence!)}',
-                        style: TextStyle(
-                            color: dias <= 5 ? AppColors.amber : AppColors.grey, fontSize: 12),
-                      ),
                   ],
                 ),
               ),
-              Text('Ver planes', style: TextStyle(color: AppColors.green)),
+              if (!comprada) Text('Comprar', style: TextStyle(color: AppColors.green)),
               Icon(Icons.chevron_right, color: AppColors.green),
             ],
           ),
@@ -126,9 +125,9 @@ class _TarjetaMiPlanState extends State<TarjetaMiPlan> {
   }
 }
 
-/// Los planes por 1, 3 o 12 meses y el botón para pedirlo por WhatsApp. La
-/// cuenta para depositar no se publica: el administrador la manda por
-/// WhatsApp (o se paga en efectivo si queda cerca).
+/// Comprar la app: la oferta (pago único), lo que incluye y el botón para
+/// escribir por WhatsApp. La cuenta para pagar la manda el administrador
+/// (o las instrucciones de pago, si están publicadas en Admin → Ajustes).
 class PlanesScreen extends StatefulWidget {
   const PlanesScreen({super.key});
 
@@ -138,237 +137,141 @@ class PlanesScreen extends StatefulWidget {
 
 class _PlanesScreenState extends State<PlanesScreen> {
   late final _datos = _cargarPlanes();
-  int _meses = 1;
-
-  /// Acaba de completar el registro formal en esta pantalla.
-  bool _registroFormal = false;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Planes')),
+      appBar: AppBar(title: const Text('Comprar la app')),
       body: FutureBuilder(
         future: _datos,
         builder: (context, snap) {
           if (snap.hasError) {
-            return Vacio(icono: Icons.cloud_off, texto: 'No pudimos cargar los planes.\n${snap.error}');
+            return Vacio(icono: Icons.cloud_off, texto: 'No pudimos cargar la oferta.\n${snap.error}');
           }
           final d = snap.data;
           if (d == null) return const Center(child: CircularProgressIndicator());
           final soporte = d.ajustes?['whatsapp_soporte'] as String?;
           final instrucciones = (d.ajustes?['instrucciones_pago'] as String?)?.trim();
-          final descuentos = DescuentosPlan.desde(d.ajustes);
-          final cuentasPublicadas = instrucciones?.isNotEmpty == true;
+          final comprada = d.estado.planId != 'gratis';
+          final precio = (d.planes.firstWhere((p) => p['id'] == 'premium',
+                  orElse: () => const {})['precio_mensual'] as num?) ??
+              precioAppPorDefecto;
+          final nombre = (d.perfil['nombre'] as String?) ?? '';
+
+          Future<void> escribir() async {
+            if (soporte == null || soporte.trim().isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('Falta el WhatsApp de soporte (Admin → Ajustes).')));
+              return;
+            }
+            await abrirWhatsApp(
+              context,
+              soporte,
+              comprada
+                  ? 'Hola, soy $nombre. Necesito ayuda con mi app.'
+                  : 'Hola, soy $nombre. Estoy probando CrediGestor y la quiero comprar '
+                      'por ${rd(precio)} con el nombre y el logo de mi negocio. ¿Cómo hacemos?',
+            );
+          }
+
+          if (comprada) {
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: [
+                Icon(Icons.verified_rounded, color: AppColors.green, size: 64),
+                const SizedBox(height: 8),
+                const Text('Tu app está comprada',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text('Tienes ${d.estado.usados} clientes, sin límite. ¡Gracias por tu confianza!',
+                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.grey)),
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(backgroundColor: verdeWhatsApp),
+                  onPressed: escribir,
+                  icon: const Icon(Icons.chat_rounded),
+                  label: const Text('Escribir a soporte'),
+                ),
+              ],
+            );
+          }
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
-              Text(
-                d.estado.limite == null
-                    ? 'Tienes ${d.estado.usados} clientes.'
-                    : 'Usas ${d.estado.usados} de ${d.estado.limite} clientes de tu plan ${d.estado.nombre}.',
-                style: TextStyle(color: AppColors.grey),
+              Text('Usas ${d.estado.usados} de ${d.estado.limite ?? 10} clientes de la prueba.',
+                  style: TextStyle(color: AppColors.grey)),
+              const SizedBox(height: 12),
+              Panel(
+                borde: AppColors.green,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(alignment: Alignment.centerLeft, child: Pildora('OFERTA DE LANZAMIENTO')),
+                    const SizedBox(height: 10),
+                    const Text('Tu propia app de préstamos, con el nombre de tu negocio',
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 10),
+                    Text(rd(precio),
+                        style: TextStyle(
+                            fontSize: 36, fontWeight: FontWeight.w900, color: AppColors.green)),
+                    Text('Un solo pago. Sin mensualidades.',
+                        style: TextStyle(color: AppColors.grey, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 14),
+                    for (final linea in incluyeLaCompra)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.check_circle_rounded, color: AppColors.green, size: 20),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(linea)),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: verdeWhatsApp,
+                          padding: const EdgeInsets.symmetric(vertical: 14)),
+                      onPressed: escribir,
+                      icon: const Icon(Icons.chat_rounded),
+                      label: const Text('¡La quiero! Escribir por WhatsApp',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              // Con las cuentas publicadas (Admin → Ajustes) van de primero:
-              // elige el plan, paga y manda el comprobante.
-              if (cuentasPublicadas) ...[
-                const Text('Elige tu plan, paga y envíanos el comprobante',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Panel(
-                  borde: AppColors.green.withValues(alpha: 0.5),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.account_balance_rounded, color: AppColors.green),
-                      const SizedBox(width: 12),
-                      Expanded(child: SelectableText(instrucciones!)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-              ],
-              const Text('¿Por cuánto tiempo?', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('¿Por qué ahora?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
-              _selectorMeses(descuentos),
-              const SizedBox(height: 16),
-              for (final p in d.planes) _tarjetaPlan(d, p, soporte, descuentos, cuentasPublicadas),
-              if (!cuentasPublicadas) ...[
-                const SizedBox(height: 8),
+              const Panel(
+                child: Text(
+                  'Cada día sin control es dinero en la calle que no sabes si vuelve. '
+                  'Con tu app sabes quién te debe, quién está atrasado y cuánto has ganado, '
+                  'y tus clientes ven un negocio serio, con tu nombre y tu logo. '
+                  'Pagas una sola vez y la app es tuya, sin mensualidades. '
+                  'El precio de oferta es por tiempo limitado.',
+                ),
+              ),
+              if (instrucciones?.isNotEmpty == true) ...[
+                const SizedBox(height: 16),
                 const Text('Cómo pagar', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                const Panel(
-                  child: Text(
-                    'Toca "Lo quiero" en el plan: te llega por WhatsApp la cuenta para '
-                    'depositar o transferir. Si estás cerca, también se puede pagar en efectivo. '
-                    'Cuando se reciba el pago, se te activa el plan.',
-                  ),
-                ),
+                Panel(child: SelectableText(instrucciones!)),
               ],
-              _MisPagos(prestamistaId: d.perfil['id'] as String),
+              const SizedBox(height: 12),
+              Text(
+                'Después de los 3 meses de soporte, los cambios a la medida y el mantenimiento '
+                'se cotizan aparte.',
+                style: TextStyle(color: AppColors.grey, fontSize: 12),
+              ),
             ],
           );
         },
       ),
-    );
-  }
-
-  Widget _selectorMeses(DescuentosPlan descuentos) => Row(
-        children: [
-          for (final m in periodosPlan) ...[
-            if (m != periodosPlan.first) const SizedBox(width: 8),
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => setState(() => _meses = m),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                  decoration: BoxDecoration(
-                    color: _meses == m ? AppColors.greenDark : AppColors.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: _meses == m ? AppColors.green : AppColors.border),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(nombrePeriodoPlan(m),
-                          style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              color: _meses == m ? AppColors.green : AppColors.texto)),
-                      Text(descuentos.etiqueta(m) ?? 'Precio normal',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.grey, fontSize: 12)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      );
-
-  Widget _tarjetaPlan(
-    ({Map<String, dynamic> perfil, List<Map<String, dynamic>> planes, Map<String, dynamic>? ajustes, EstadoPlan estado}) d,
-    Map<String, dynamic> p,
-    String? soporte,
-    DescuentosPlan descuentos,
-    bool cuentasPublicadas,
-  ) {
-    final actual = p['id'] == d.estado.planId;
-    final mensual = (p['precio_mensual'] as num?) ?? 0;
-    final precio = precioPeriodo(mensual, _meses, descuentos);
-    final max = (p['max_clientes'] as num?)?.toInt();
-    return Panel(
-      borde: actual ? AppColors.green : null,
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(p['nombre'] as String? ?? '',
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                    ),
-                    if (actual) ...[const SizedBox(width: 8), const Pildora('TU PLAN')],
-                  ],
-                ),
-                Text(max == null ? 'Clientes sin límite' : 'Hasta $max clientes',
-                    style: TextStyle(color: AppColors.grey)),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(mensual == 0 ? 'Gratis' : rd(precio),
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              if (mensual > 0)
-                Text(
-                  _meses == 1
-                      ? 'al mes'
-                      : 'por ${nombrePeriodoPlan(_meses)} · ${rd((precio / _meses).roundToDouble())}/mes',
-                  style: TextStyle(color: AppColors.grey, fontSize: 12),
-                ),
-              if (mensual > 0)
-                TextButton.icon(
-                  style: TextButton.styleFrom(foregroundColor: verdeWhatsApp),
-                  // Sin el WhatsApp de soporte (Admin → ajustes) no hay a quién
-                  // escribirle: se explica en vez de dejar el botón apagado.
-                  onPressed: soporte == null || soporte.trim().isEmpty
-                      ? () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                          content: Text('Todavía no se puede pedir el plan por aquí: falta el '
-                              'WhatsApp de soporte. Escríbele al administrador de la app.')))
-                      : () async {
-                          // Para un plan pagado se pide el registro formal
-                          // (la cédula), si todavía no lo hizo.
-                          if (!_registroFormal && !tieneRegistroFormal(d.perfil)) {
-                            final listo = await Navigator.of(context).push<bool>(MaterialPageRoute(
-                              builder: (_) =>
-                                  RegistroFormalScreen(prestamistaId: d.perfil['id'] as String),
-                            ));
-                            if (listo != true || !mounted) return;
-                            _registroFormal = true;
-                          }
-                          if (!context.mounted) return;
-                          await abrirWhatsApp(
-                            context,
-                            soporte,
-                            mensajePedidoPlan(
-                              prestamista: (d.perfil['nombre'] as String?) ?? '',
-                              plan: p['nombre'] as String? ?? '',
-                              meses: _meses,
-                              precio: precio,
-                              yaPago: cuentasPublicadas,
-                            ),
-                          );
-                        },
-                  icon: const Icon(Icons.chat_rounded, size: 18),
-                  label: Text(cuentasPublicadas
-                      ? 'Enviar comprobante'
-                      : (actual ? 'Renovar' : 'Lo quiero')),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Las mensualidades que ha pagado el prestamista (si hay).
-class _MisPagos extends StatelessWidget {
-  final String prestamistaId;
-  const _MisPagos({required this.prestamistaId});
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      // Sin la migración de pagos de planes, simplemente no se muestra.
-      future: SupabaseService.instance
-          .obtenerPagosPlanes(prestamistaId: prestamistaId, limite: 24)
-          .catchError((_) => <Map<String, dynamic>>[]),
-      builder: (context, snap) {
-        final pagos = snap.data ?? const [];
-        if (pagos.isEmpty) return const SizedBox.shrink();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            const Text('Mis pagos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Panel(
-              child: Column(
-                children: [
-                  for (final p in pagos) FilaPagoPlan(p, conNombre: false),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

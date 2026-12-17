@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'services/dos_pasos.dart';
 import 'services/errores.dart';
 import 'services/inactividad.dart';
 import 'services/supabase_service.dart';
 import 'theme/app_theme.dart';
-import 'screens/codigo_dos_pasos_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/nueva_clave_screen.dart';
 import 'screens/registro_screen.dart';
@@ -113,11 +111,6 @@ class _RouterState extends State<_Router> {
           return const LoginScreen();
         }
 
-        // Tiene la verificación en dos pasos: falta el código de su app.
-        if (DosPasos.faltaCodigo) {
-          return const CodigoDosPasosScreen();
-        }
-
         // Entró con código por "¿Olvidaste tu contraseña?": primero crea
         // una contraseña nueva y después sigue a la app.
         if (SupabaseService.instance.pedirNuevaClave) {
@@ -154,6 +147,10 @@ class _RouterState extends State<_Router> {
             }
             if (quien?.perfil == null) {
               return const RegistroScreen();
+            }
+            // Entró solo con el correo y ya compró la app: crea su contraseña.
+            if (SupabaseService.instance.sinClave && quien!.perfil!['plan'] != 'gratis') {
+              return NuevaClaveScreen(alTerminar: () => setState(() {}));
             }
             return const HomeShell();
           },

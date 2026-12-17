@@ -8,7 +8,6 @@ import '../services/errores.dart';
 import '../services/supabase_service.dart';
 import '../services/version_nueva.dart';
 import '../theme/app_theme.dart';
-import '../widgets/ajuste_dos_pasos.dart';
 import '../widgets/ajuste_recordatorio.dart';
 import '../widgets/legal.dart';
 import '../widgets/selector_colores.dart';
@@ -282,8 +281,6 @@ class _Yo extends StatelessWidget {
           const SelectorColores(),
           const SizedBox(height: 8),
           const AjusteRecordatorio(),
-          const SizedBox(height: 8),
-          const AjusteDosPasos(),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
@@ -323,13 +320,13 @@ class CobradorSinPlan extends StatelessWidget {
               children: [
                 Icon(Icons.lock_clock_rounded, size: 64, color: AppColors.amber),
                 const SizedBox(height: 16),
-                Text('El plan de $negocio no está activo',
+                Text('La cuenta de $negocio no está activa',
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
                 Text(
                     'Mientras tanto no puedes ver la ruta ni cobrar. Pídele a tu jefe que '
-                    'renueve su plan y vuelve a entrar.',
+                    'la active y vuelve a entrar.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.grey)),
                 const SizedBox(height: 24),

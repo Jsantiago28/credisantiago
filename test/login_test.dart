@@ -14,52 +14,22 @@ Future<void> abrir(WidgetTester tester, Widget pantalla) async {
 }
 
 void main() {
-  group('Entrada con contraseña', () {
-    testWidgets('abre en "Iniciar sesión" con olvidé y registrarme', (tester) async {
+  group('Entrada solo con el correo', () {
+    testWidgets('abre pidiendo solo el correo, sin contraseña ni registrarme', (tester) async {
       await abrir(tester, const LoginScreen());
-      expect(find.text('Iniciar sesión'), findsOneWidget);
       expect(find.text('Correo'), findsOneWidget);
-      expect(find.text('Contraseña'), findsOneWidget);
-      expect(find.text('Entrar'), findsOneWidget);
-      expect(find.text('¿Olvidaste tu contraseña?'), findsOneWidget);
-      expect(find.text('Registrarme'), findsOneWidget);
+      expect(find.text('Contraseña'), findsNothing);
+      expect(find.text('Registrarme'), findsNothing);
+      expect(find.widgetWithText(ElevatedButton, 'Entrar'), findsOneWidget);
+      expect(find.text('Términos'), findsOneWidget);
+      expect(find.text('Privacidad'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('registrarse pide repetir la contraseña y que sean iguales', (tester) async {
+    testWidgets('sin un correo válido no sigue', (tester) async {
       await abrir(tester, const LoginScreen());
-      await tester.tap(find.text('Registrarme'));
-      await tester.pump();
-      expect(find.text('Crear cuenta'), findsWidgets);
-      expect(find.text('Repite la contraseña'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField).at(0), 'juan@correo.com');
-      await tester.enterText(find.byType(TextField).at(1), 'clave1234');
-      await tester.enterText(find.byType(TextField).at(2), 'clave9999');
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Crear cuenta'));
-      await tester.pump();
-      expect(find.text('Las dos contraseñas no son iguales'), findsOneWidget);
-    });
-
-    testWidgets('la contraseña corta no se acepta', (tester) async {
-      await abrir(tester, const LoginScreen());
-      await tester.tap(find.text('Registrarme'));
-      await tester.pump();
-      await tester.enterText(find.byType(TextField).at(0), 'juan@correo.com');
-      await tester.enterText(find.byType(TextField).at(1), '123');
-      await tester.enterText(find.byType(TextField).at(2), '123');
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Crear cuenta'));
-      await tester.pump();
-      expect(find.text('La contraseña debe tener al menos $minimoClave caracteres'), findsOneWidget);
-    });
-
-    testWidgets('olvidé: solo pide el correo para mandar el código', (tester) async {
-      await abrir(tester, const LoginScreen());
-      await tester.tap(find.text('¿Olvidaste tu contraseña?'));
-      await tester.pump();
-      expect(find.text('Enviar código'), findsOneWidget);
-      expect(find.text('Contraseña'), findsNothing);
-      await tester.tap(find.text('Enviar código'));
+      await tester.enterText(find.byType(TextField), 'juan');
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Entrar'));
       await tester.pump();
       expect(find.text('Escribe un correo válido'), findsOneWidget);
     });

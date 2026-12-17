@@ -76,6 +76,12 @@ class _RegistroScreenState extends State<RegistroScreen> {
       } catch (e, pila) {
         registrarError(e, pila, 'WHATSAPP REGISTRO');
       }
+      // Clientes de ejemplo, para que vea cómo se ve la app con clientes.
+      try {
+        await servicio.crearClientesDemo(user.id);
+      } catch (e, pila) {
+        registrarError(e, pila, 'CLIENTES DEMO');
+      }
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => LinkGeneradoScreen(slug: slug)),
@@ -144,7 +150,7 @@ class _RegistroScreenState extends State<RegistroScreen> {
             const SizedBox(height: 16),
             const Text('Tu WhatsApp', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('Para avisarte cuando aprueben tu cuenta o te toque renovar.',
+            Text('Para darte soporte y avisarte de novedades.',
                 style: TextStyle(color: AppColors.grey, fontSize: 13)),
             const SizedBox(height: 8),
             TextField(
@@ -178,8 +184,8 @@ class _RegistroScreenState extends State<RegistroScreen> {
                   : const Text('Generar mi link'),
             ),
             const SizedBox(height: 12),
-            Text('Empiezas gratis: sin cédula y sin tarjeta. La cédula solo se pide si '
-                'después quieres un plan pagado.',
+            Text('Pruébala gratis con hasta 10 clientes, sin cédula y sin tarjeta. '
+                'Te ponemos 6 clientes de ejemplo para que veas cómo funciona.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.grey, fontSize: 13)),
           ],

@@ -5,16 +5,17 @@ import '../services/errores.dart';
 import '../services/inactividad.dart';
 import '../services/supabase_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/legal.dart';
+import '../widgets/legal.dart' show abrirPaginaLegal;
 import '../widgets/ui.dart' show LogoApp;
 
 /// Lo que se ve en la pantalla de entrada.
 enum _Modo {
-  /// Correo y contraseña de quien ya tiene cuenta.
-  entrar,
+  /// Solo el correo: si es nuevo entra de una vez; si ya tiene cuenta, pasa
+  /// a [clave].
+  correo,
 
-  /// Crear cuenta: correo, contraseña y repetirla.
-  registrarse,
+  /// Ese correo ya tiene cuenta: su contraseña.
+  clave,
 
   /// Olvidó la contraseña (o su cuenta es de antes y nunca tuvo): se le
   /// manda un código para entrar y luego crea una nueva.
@@ -37,17 +38,13 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _claveCtrl = TextEditingController();
-  final _clave2Ctrl = TextEditingController();
   final _codigoCtrl = TextEditingController();
 
-  _Modo _modo = _Modo.entrar;
+  _Modo _modo = _Modo.correo;
 
   /// El código que se espera es del registro (si no, de "olvidé").
   bool _codigoDeRegistro = false;
   bool _verClave = false;
-
-  /// Al registrarse: aceptó los Términos y la Política de privacidad.
-  bool _aceptaTerminos = false;
   bool _cargando = false;
   String? _error;
 
@@ -66,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    for (final c in [_emailCtrl, _claveCtrl, _clave2Ctrl, _codigoCtrl]) {
+    for (final c in [_emailCtrl, _claveCtrl, _codigoCtrl]) {
       c.dispose();
     }
     super.dispose();
@@ -109,8 +106,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (texto.contains('otp') || texto.contains('token') || texto.contains('expired')) {
       return 'Código incorrecto o vencido. Revísalo o pide otro.';
     }
-    if (texto.contains('user_not_found') || texto.contains('signups not allowed')) {
-      return 'No hay ninguna cuenta con ese correo. Toca "Registrarme".';
+    if (texto.contains('user_not_found')) {
+      return 'No hay ninguna cuenta con ese correo.';
+    }
+    if (texto.contains('signups not allowed')) {
+      return 'Ahora mismo no se pueden crear cuentas nuevas. Intenta más tarde.';
     }
     if (texto.contains('weak') || texto.contains('password')) {
       return 'Esa contraseña no sirve. Usa al menos $minimoClave caracteres.';
@@ -147,32 +147,22 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
-  Future<void> _registrarse() async {
+  /// Paso 1: solo el correo. Si es nuevo, entra de una vez (sin contraseña
+  /// ni código); si ya tiene cuenta, se le pide su contraseña.
+  Future<void> _continuar() async {
     if (!_correoValido()) return;
-    if (_claveCtrl.text.length < minimoClave) {
-      setState(() => _error = 'La contraseña debe tener al menos $minimoClave caracteres');
-      return;
-    }
-    if (_claveCtrl.text != _clave2Ctrl.text) {
-      setState(() => _error = 'Las dos contraseñas no son iguales');
-      return;
-    }
-    if (!_aceptaTerminos) {
-      setState(() => _error = 'Para crear la cuenta, acepta los Términos y la Política de privacidad');
-      return;
-    }
     await _hacer(() async {
-      final r = await SupabaseService.instance.registrarConClave(_email, _claveCtrl.text);
+      final r = await SupabaseService.instance.entrarSoloConCorreo(_email);
       switch (r) {
-        case ResultadoRegistro.confirmarCorreo:
-          _codigoDeRegistro = true;
-          _ir(_Modo.codigo);
-        case ResultadoRegistro.yaExiste:
-          _ir(_Modo.entrar);
-          setState(() => _error = 'Ese correo ya tiene cuenta. Entra con tu contraseña, '
-              'o toca "¿Olvidaste tu contraseña?".');
         case ResultadoRegistro.listo:
           break; // ya tiene sesión: _Router sigue
+        case ResultadoRegistro.yaExiste:
+          _claveCtrl.clear();
+          _ir(_Modo.clave);
+        case ResultadoRegistro.confirmarCorreo:
+          // Supabase todavía pide confirmar el correo: código como antes.
+          _codigoDeRegistro = true;
+          _ir(_Modo.codigo);
       }
     });
   }
@@ -213,11 +203,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final (titulo, ayuda) = switch (_modo) {
-      _Modo.entrar => ('Iniciar sesión', 'Entra con tu correo y tu contraseña.'),
-      _Modo.registrarse => (
-          'Crear cuenta',
-          'Pon tu correo y una contraseña. Te mandamos un código para confirmar el correo.'
-        ),
+      _Modo.correo => ('Entrar', 'Pon tu correo y entra. Si es tu primera vez, pruébala gratis al instante.'),
+      _Modo.clave => ('Ya tienes cuenta', 'Pon la contraseña de $_email.'),
       _Modo.olvide => (
           '¿Olvidaste tu contraseña?',
           'Te mandamos un código al correo. Con él entras y creas una contraseña nueva.'
@@ -258,8 +245,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: _cargando
                           ? null
                           : switch (_modo) {
-                              _Modo.entrar => _entrar,
-                              _Modo.registrarse => _registrarse,
+                              _Modo.correo => _continuar,
+                              _Modo.clave => _entrar,
                               _Modo.olvide => _enviarCodigoOlvide,
                               _Modo.codigo => _verificarCodigo,
                             },
@@ -269,8 +256,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               width: 20,
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(switch (_modo) {
-                              _Modo.entrar => 'Entrar',
-                              _Modo.registrarse => 'Crear cuenta',
+                              _Modo.correo => 'Entrar',
+                              _Modo.clave => 'Entrar',
                               _Modo.olvide => 'Enviar código',
                               _Modo.codigo => 'Confirmar código',
                             }),
@@ -321,42 +308,51 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ];
     }
+    if (_modo == _Modo.clave) {
+      return [_campoClave(_claveCtrl, 'Contraseña', alTerminar: _entrar)];
+    }
     return [
       TextField(
         controller: _emailCtrl,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
+        autofocus: true,
         style: const TextStyle(fontSize: 18),
         decoration: _decoracion('Correo', Icons.email),
+        onSubmitted: (_) => _modo == _Modo.correo ? _continuar() : _enviarCodigoOlvide(),
       ),
-      if (_modo != _Modo.olvide) ...[
-        const SizedBox(height: 12),
-        _campoClave(_claveCtrl, 'Contraseña',
-            alTerminar: _modo == _Modo.entrar ? _entrar : null),
-      ],
-      if (_modo == _Modo.registrarse) ...[
-        const SizedBox(height: 12),
-        _campoClave(_clave2Ctrl, 'Repite la contraseña', alTerminar: _registrarse),
-        const SizedBox(height: 6),
-        Text('Mínimo $minimoClave caracteres.',
-            style: TextStyle(color: AppColors.grey, fontSize: 12)),
-        const SizedBox(height: 8),
-        CasillaAcepto(
-          valor: _aceptaTerminos,
-          onCambio: (v) => setState(() => _aceptaTerminos = v),
-          texto: 'Acepto los',
+      if (_modo == _Modo.correo) ...[
+        const SizedBox(height: 4),
+        // Al entrar acepta los Términos y la Política de privacidad.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text('Al entrar aceptas los', style: TextStyle(color: AppColors.grey, fontSize: 12)),
+            _enlaceLegal('Términos', 'terminos'),
+            Text('y la', style: TextStyle(color: AppColors.grey, fontSize: 12)),
+            _enlaceLegal('Privacidad', 'privacidad'),
+          ],
         ),
       ],
     ];
   }
 
+  Widget _enlaceLegal(String texto, String pagina) => TextButton(
+        style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          minimumSize: const Size(40, 36),
+          textStyle: const TextStyle(fontSize: 12, decoration: TextDecoration.underline),
+        ),
+        onPressed: () => abrirPaginaLegal(pagina),
+        child: Text(texto),
+      );
+
   Widget _campoClave(TextEditingController c, String etiqueta, {VoidCallback? alTerminar}) =>
       TextField(
         controller: c,
         obscureText: !_verClave,
-        autofillHints: [
-          _modo == _Modo.registrarse ? AutofillHints.newPassword : AutofillHints.password
-        ],
+        autofocus: true,
+        autofillHints: const [AutofillHints.password],
         style: const TextStyle(fontSize: 18),
         onSubmitted: alTerminar == null ? null : (_) => alTerminar(),
         decoration: _decoracion(etiqueta, Icons.lock).copyWith(
@@ -386,22 +382,15 @@ class _LoginScreenState extends State<LoginScreen> {
         TextButton(onPressed: _cargando ? null : alTocar, child: Text(texto));
 
     return switch (_modo) {
-      _Modo.entrar => [
-          enlace('¿Olvidaste tu contraseña?', () => _ir(_Modo.olvide)),
-          const Divider(height: 32),
-          Text('¿No tienes cuenta?',
-              textAlign: TextAlign.center, style: TextStyle(color: AppColors.grey)),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: _cargando ? null : () => _ir(_Modo.registrarse),
-            child: const Text('Registrarme'),
-          ),
+      _Modo.correo => const [],
+      _Modo.clave => [
+          enlace('¿Olvidaste tu contraseña? (o nunca creaste una)', () => _ir(_Modo.olvide)),
+          enlace('Usar otro correo', () => _ir(_Modo.correo)),
         ],
-      _Modo.registrarse => [enlace('Ya tengo cuenta: iniciar sesión', () => _ir(_Modo.entrar))],
-      _Modo.olvide => [enlace('Volver a iniciar sesión', () => _ir(_Modo.entrar))],
+      _Modo.olvide => [enlace('Volver', () => _ir(_Modo.correo))],
       _Modo.codigo => [
           enlace('Reenviar código', _reenviar),
-          enlace('Volver', () => _ir(_codigoDeRegistro ? _Modo.registrarse : _Modo.olvide)),
+          enlace('Volver', () => _ir(_codigoDeRegistro ? _Modo.correo : _Modo.olvide)),
         ],
     };
   }

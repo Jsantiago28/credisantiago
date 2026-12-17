@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../logic/archivo_clientes.dart';
 import '../logic/caja.dart' as caja;
+import '../logic/clientes_demo.dart' as demo;
 import '../logic/cobradores.dart' as cob;
 import '../logic/calculo_prestamo.dart' as calc;
 import '../logic/fotos.dart' as fotos;
@@ -122,6 +123,48 @@ class SupabaseService {
     return ResultadoRegistro.confirmarCorreo;
   }
 
+  /// Entrar solo con el correo (16-12-2026): si el correo es nuevo, se crea
+  /// la cuenta con una contraseña al azar que nadie sabe y entra de una vez
+  /// (Supabase no pide confirmar el correo). La cuenta queda marcada
+  /// "sin_clave": cuando compre la app, crea su contraseña. Si el correo ya
+  /// tiene cuenta, devuelve [ResultadoRegistro.yaExiste]: que ponga su
+  /// contraseña (una cuenta que existe nunca se abre solo con el correo).
+  Future<ResultadoRegistro> entrarSoloConCorreo(String email) async {
+    final azar = Random.secure();
+    const letras = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final clave = List.generate(32, (_) => letras[azar.nextInt(letras.length)]).join();
+    try {
+      final r = await client.auth.signUp(
+        email: email,
+        password: clave,
+        data: {'sin_clave': true},
+        emailRedirectTo: kIsWeb ? Uri.base.origin : null,
+      );
+      if (r.session != null) {
+        bienvenidaPendiente = true;
+        return ResultadoRegistro.listo;
+      }
+      if ((r.user?.identities ?? const []).isEmpty) return ResultadoRegistro.yaExiste;
+      return ResultadoRegistro.confirmarCorreo;
+    } on AuthException catch (e) {
+      final texto = '${e.code} ${e.message}'.toLowerCase();
+      if (texto.contains('already') || texto.contains('exists')) return ResultadoRegistro.yaExiste;
+      rethrow;
+    }
+  }
+
+  /// Entró solo con el correo y todavía no ha creado su contraseña.
+  bool get sinClave => usuarioActual?.userMetadata?['sin_clave'] == true;
+
+  /// Crea los clientes de ejemplo de una cuenta nueva (con su préstamo y
+  /// sus cobros). Si algo falla, la cuenta sigue igual: es solo para ver.
+  Future<void> crearClientesDemo(String prestamistaId) async {
+    final d = demo.armarClientesDemo(prestamistaId, DateTime.now());
+    await client.from('clientes').insert(d.clientes);
+    await client.from('prestamos').insert(d.prestamos);
+    if (d.pagos.isNotEmpty) await client.from('pagos').insert(d.pagos);
+  }
+
   Future<void> reenviarCodigoRegistro(String email) async {
     await client.auth.resend(type: OtpType.signup, email: email);
   }
@@ -156,7 +199,8 @@ class SupabaseService {
   }
 
   Future<void> cambiarClave(String clave) async {
-    await client.auth.updateUser(UserAttributes(password: clave));
+    // Ya tiene contraseña: deja de estar "sin_clave".
+    await client.auth.updateUser(UserAttributes(password: clave, data: {'sin_clave': false}));
   }
 
   /// Cédula del prestamista (número y fotos de los dos lados) al registrarse.
@@ -580,23 +624,18 @@ class SupabaseService {
   Future<List<Map<String, dynamic>>> obtenerPlanes() =>
       client.from('planes').select().order('orden');
 
-  /// Admin: le quita la verificación en dos pasos a quien perdió el
-  /// teléfono con la app de códigos.
-  Future<void> adminQuitarDosPasos(String usuarioId) =>
-      client.rpc('quitar_dos_pasos', params: {'usuario': usuarioId});
-
   /// WhatsApp de soporte, instrucciones de pago, etc. (null si no hay).
   Future<Map<String, dynamic>?> obtenerAjustes() =>
       client.from('ajustes_app').select().eq('id', 1).maybeSingle();
 
-  /// Cuántos clientes tiene el prestamista en su lista (los archivados no
-  /// cuentan para el plan).
+  /// Cuántos clientes tiene el prestamista en su lista (los archivados y
+  /// los de ejemplo no cuentan para el plan).
   Future<int> contarClientes(String prestamistaId) async {
     final filas = await client
         .from('clientes')
-        .select('id, archivado_en')
+        .select('id, archivado_en, es_demo')
         .eq('prestamista_id', prestamistaId);
-    return filas.where((c) => !estaArchivado(c)).length;
+    return filas.where((c) => !estaArchivado(c) && c['es_demo'] != true).length;
   }
 
   // ---------------------------------------------------------
@@ -1757,8 +1796,8 @@ class LimiteCobradores extends AvisoParaUsuario {
 
   @override
   String get mensaje => limite == 0
-      ? 'Tu plan no incluye cobradores. Con el Básico tienes 1 y con el Pro, 3.'
-      : 'Tu plan permite $limite cobrador(es). Mejora tu plan para agregar más.';
+      ? 'Tu cuenta no tiene cobradores. Compra la app para tenerlos.'
+      : 'En la prueba puedes tener $limite cobrador(es). Compra la app para tener todos los que quieras.';
 }
 
 /// El plan del prestamista no permite más clientes.
@@ -1769,5 +1808,5 @@ class LimitePlan extends AvisoParaUsuario {
   @override
   String get mensaje => limite == 0
       ? 'Tu cuenta todavía no está aprobada.'
-      : 'Llegaste al límite de tu plan ($limite clientes).';
+      : 'Llegaste a los $limite clientes de la prueba. Compra la app para tener todos los que quieras.';
 }
