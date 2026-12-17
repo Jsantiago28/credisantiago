@@ -1,0 +1,34 @@
+# Una sola vez (16-12-2026): pone la Site URL de Supabase en la dirección nueva
+# (credigestor.pages.dev) y la agrega a las Redirect URLs sin quitar las viejas.
+# Solo toca site_url y uri_allow_list. Se borra después de usarlo.
+name: Cambiar URL de Auth
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cambiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      API: https://api.supabase.com/v1/projects/twhwjttwpliudqkkgzsq/config/auth
+      NUEVA: https://credigestor.pages.dev
+    steps:
+      - name: Cambiar
+        run: |
+          set -euo pipefail
+          antes=$(curl -sf -H "Authorization: Bearer $TOKEN" "$API")
+          echo "ANTES  site_url: $(echo "$antes" | jq -r .site_url)"
+          echo "ANTES  uri_allow_list: $(echo "$antes" | jq -r .uri_allow_list)"
+          lista=$(echo "$antes" | jq -r '.uri_allow_list // ""' | tr ',' '\n' | sed '/^$/d')
+          lista=$(printf '%s\n%s\n%s\n' "$lista" "$NUEVA/**" "$NUEVA" | awk 'NF && !seen[$0]++' | paste -sd, -)
+          cuerpo=$(jq -n --arg s "$NUEVA" --arg l "$lista" '{site_url:$s, uri_allow_list:$l}')
+          curl -sf -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d "$cuerpo" "$API" > /dev/null
+          despues=$(curl -sf -H "Authorization: Bearer $TOKEN" "$API")
+          echo "DESPUES site_url: $(echo "$despues" | jq -r .site_url)"
+          echo "DESPUES uri_allow_list: $(echo "$despues" | jq -r .uri_allow_list)"
+          [ "$(echo "$despues" | jq -r .site_url)" = "$NUEVA" ]
